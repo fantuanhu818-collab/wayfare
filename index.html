@@ -1,0 +1,894 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<title>Wayfare — 学习工作台</title>
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@300;400;500;600;700&family=Noto+Serif+SC:wght@400;500;600;700&family=Source+Serif+4:opsz,wght@8..60,400;8..60,500;8..60,600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" integrity="sha384-nB0miv6/jRmo5UMMR1wu3Gz6NLsoTkbqJghGIsx//Rlm+ZU03BU6SQNC66uf4l5+" crossorigin="anonymous" />
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" integrity="sha384-7zkQWkzuo3B5mTepMUcHkMB5jZaolc2xDwL6VFqjFALcbeS9Ggm/Yr2r3Dy4lfFg" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/react@18.3.1/umd/react.development.js" integrity="sha384-hD6/rw4ppMLGNu3tX5cjIb+uRZ7UkRJ6BPkLpg4hAu/6onKUg4lLsHAs9EBPT82L" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js" integrity="sha384-u6aeetuaXnQ38mYT8rp6sbXaQe3NL9t+IBXmnYxwkUI2Hw4bsp2Wvmx4yRQF1uAm" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/@babel/standalone@7.29.0/babel.min.js" integrity="sha384-m08KidiNqLdpJqLq95G/LEi8Qvjl/xUYll3QILypMoQ65QorJ9Lvtp2RXYGBFj1y" crossorigin="anonymous"></script>
+<style>
+:root {
+  --bg:#fafaf3;--bg-elev:#fff;--bg-soft:#f1f1e6;--bg-tint:#f3f8e8;
+  --ink:#0f1f17;--ink-1:#15291f;--ink-2:#2a3d33;--ink-3:#5b6a60;--ink-4:#8a9690;--ink-5:#b8c2bc;
+  --line:#e6e5d6;--line-soft:#efeee2;
+  --accent:#2d6a4f;--accent-soft:rgba(45,106,79,.10);--accent-ink:#14432a;
+  --lime:#e9f658;--lime-soft:rgba(217,232,60,.28);--lime-ink:#4a5a0e;
+  --good:#2d6a4f;--radius:10px;--radius-lg:14px;
+  --shadow-sm:0 1px 2px rgba(20,20,31,.04),0 1px 0 rgba(20,20,31,.02);
+  --shadow-md:0 6px 24px -8px rgba(20,20,31,.10),0 2px 6px -2px rgba(20,20,31,.06);
+  --shadow-lg:0 24px 60px -20px rgba(20,20,31,.18),0 6px 16px -6px rgba(20,20,31,.08);
+  --font-zh:"PingFang SC","Noto Sans SC","Microsoft YaHei UI",-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+  --font-serif:"Source Serif 4","Songti SC","Source Han Serif SC",Georgia,serif;
+  --font-mono:"JetBrains Mono","SF Mono",ui-monospace,Menlo,monospace;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0;height:100%}
+body{font-family:var(--font-zh);color:var(--ink-1);background:var(--bg);-webkit-font-smoothing:antialiased;font-size:14px}
+button{font:inherit;cursor:pointer;border:none;background:none;color:inherit;padding:0}
+input,textarea{font:inherit;color:inherit}
+a{color:inherit;text-decoration:none}
+#root{height:100%}
+
+.app{display:grid;grid-template-columns:232px 1fr;height:100vh;overflow:hidden;transition:grid-template-columns .22s cubic-bezier(.4,0,.2,1)}
+.app.sb-collapsed{grid-template-columns:0 1fr}
+.app.sb-collapsed .sidebar{transform:translateX(-100%);opacity:0;pointer-events:none}
+.sidebar{transition:transform .22s cubic-bezier(.4,0,.2,1),opacity .18s}
+.sb-toggle{width:28px;height:28px;display:grid;place-items:center;border-radius:7px;color:var(--ink-3)}
+.sb-toggle:hover{background:var(--bg-soft);color:var(--ink-1)}
+.sb-floating{position:fixed;left:12px;top:12px;z-index:30;width:32px;height:32px;border-radius:8px;background:var(--bg-elev);box-shadow:var(--shadow-md);display:grid;place-items:center;color:var(--ink-2);border:1px solid var(--line)}
+.sb-floating:hover{color:var(--ink)}
+
+.sidebar{background:var(--bg-soft);border-right:1px solid var(--line);display:flex;flex-direction:column;padding:14px 12px 12px;gap:8px}
+.brand{display:flex;align-items:center;gap:10px;padding:6px 8px 14px}
+.brand-mark{width:30px;height:30px;border-radius:8px;background:var(--lime);display:grid;place-items:center;box-shadow:inset 0 0 0 1px rgba(15,31,23,.08);flex-shrink:0;overflow:hidden}
+.brand-mark svg{display:block}
+.brand-name{font-family:var(--font-serif);font-weight:600;font-size:17px;letter-spacing:.01em;color:var(--ink)}
+.side-section{display:flex;flex-direction:column;gap:1px;margin-top:6px}
+.side-label{font-size:11px;color:var(--ink-4);text-transform:uppercase;letter-spacing:.08em;padding:8px 10px 4px;font-weight:500;display:flex;justify-content:space-between;align-items:center}
+.side-label button{font-size:14px;color:var(--ink-4);padding:0 4px;line-height:1}
+.side-label button:hover{color:var(--ink-2)}
+.side-item{display:flex;align-items:center;gap:10px;padding:7px 10px;border-radius:7px;font-size:13.5px;color:var(--ink-2);cursor:pointer;transition:background .12s}
+.side-item:hover{background:rgba(20,20,31,.04)}
+.side-item.active{background:var(--bg-elev);color:var(--ink);box-shadow:var(--shadow-sm)}
+.side-item .ico{font-size:14px;width:16px;opacity:.8}
+.side-item .count{margin-left:auto;font-size:11.5px;color:var(--ink-5)}
+.side-foot{margin-top:auto;border-top:1px solid var(--line);display:flex;align-items:center;gap:10px;padding:10px}
+.avatar{width:28px;height:28px;border-radius:50%;background:linear-gradient(135deg,#f59e0b 0%,#ef4444 100%);color:#fff;display:grid;place-items:center;font-size:12px;font-weight:600}
+.side-foot .who{font-size:13px;line-height:1.2}
+
+.main{display:flex;flex-direction:column;min-width:0;height:100vh}
+.topbar{height:48px;flex:0 0 48px;display:flex;align-items:center;gap:14px;padding:0 18px;border-bottom:1px solid var(--line);background:var(--bg)}
+.topbar .crumbs{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--ink-3);min-width:0}
+.topbar .crumbs .sep{color:var(--ink-5)}
+.topbar .crumbs .current{color:var(--ink-1);font-weight:500}
+.topbar .right{margin-left:auto;display:flex;align-items:center;gap:14px}
+.topbar .stat{font-size:12.5px;color:var(--ink-3);display:flex;align-items:center;gap:6px}
+.topbar .stat .dot{width:6px;height:6px;border-radius:50%;background:var(--good)}
+.topbar .icon-btn{width:28px;height:28px;display:grid;place-items:center;border-radius:6px;color:var(--ink-3)}
+.topbar .icon-btn:hover{background:var(--bg-soft);color:var(--ink-1)}
+
+.scroll{overflow-y:auto;flex:1;min-height:0}
+.scroll::-webkit-scrollbar{width:10px}
+.scroll::-webkit-scrollbar-thumb{background:rgba(20,20,31,.08);border-radius:6px;border:2px solid var(--bg)}
+.scroll::-webkit-scrollbar-thumb:hover{background:rgba(20,20,31,.16)}
+
+.btn{display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 12px;border-radius:8px;font-size:13px;font-weight:500;background:var(--bg-elev);color:var(--ink-1);box-shadow:inset 0 0 0 1px var(--line);transition:background .12s,box-shadow .12s,transform .06s}
+.btn:hover{background:#fff;box-shadow:inset 0 0 0 1px var(--ink-5)}
+.btn:active{transform:translateY(.5px)}
+.btn-primary{background:var(--accent);color:#fff;box-shadow:none}
+.btn-primary:hover{background:#1f4d3a;box-shadow:none}
+.btn-accent{background:var(--lime);color:var(--lime-ink);box-shadow:none}
+.btn-accent:hover{background:#d8e535}
+.btn-ghost{background:transparent;box-shadow:none;color:var(--ink-3)}
+.btn-ghost:hover{background:var(--bg-soft);color:var(--ink-1)}
+
+.dash{max-width:1080px;margin:0 auto;padding:40px 48px 80px}
+.dash-greet{display:flex;align-items:baseline;justify-content:space-between;margin-bottom:4px}
+.dash-hello{font-family:var(--font-serif);font-size:30px;font-weight:500;letter-spacing:-.01em;color:var(--ink)}
+.dash-hello em{font-style:normal;color:rgba(45,106,79,.45);font-weight:500}
+.dash-quote-en{font-family:var(--font-serif);font-style:italic;font-size:16px;color:var(--accent-ink);margin-top:10px;letter-spacing:.005em;line-height:1.5}
+.dash-quote-en::before{content:"\201C";color:var(--lime-ink);margin-right:2px;font-size:22px;vertical-align:-4px;opacity:.8}
+.dash-quote-en::after{content:"\201D";color:var(--lime-ink);margin-left:2px;font-size:22px;vertical-align:-4px;opacity:.8}
+.dash-quote-en .by{display:block;font-style:normal;font-family:var(--font-zh);font-size:11.5px;color:var(--ink-4);letter-spacing:.04em;text-transform:uppercase;margin-top:4px}
+.dash-meta{font-size:13px;color:var(--ink-4)}
+.dash-actions{display:flex;align-items:center;gap:10px;margin-top:24px}
+.search{flex:1;max-width:460px;position:relative}
+.search input{width:100%;height:36px;border-radius:8px;background:var(--bg-elev);padding:0 12px 0 34px;border:1px solid var(--line);outline:none;font-size:13px;transition:border-color .12s,box-shadow .12s}
+.search input:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+.search .ico{position:absolute;left:11px;top:10px;color:var(--ink-4)}
+.search .kbd{position:absolute;right:10px;top:9px;font-size:11px;color:var(--ink-4);font-family:var(--font-mono)}
+.section-title{margin:36px 0 14px;display:flex;align-items:baseline;justify-content:space-between}
+.section-title h3{margin:0;font-size:13px;font-weight:500;color:var(--ink-3);letter-spacing:.04em;text-transform:uppercase}
+.section-title .more{font-size:12.5px;color:var(--ink-4)}
+.section-title .more:hover{color:var(--ink-2)}
+.kb-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.kb-card{background:var(--bg-elev);border:1px solid var(--line);border-radius:var(--radius-lg);padding:18px 18px 16px;display:flex;flex-direction:column;gap:10px;cursor:pointer;transition:transform .12s,box-shadow .12s,border-color .12s;position:relative;overflow:hidden;min-height:138px}
+.kb-card:hover{border-color:var(--ink-5);box-shadow:var(--shadow-md)}
+.kb-card .top{display:flex;align-items:flex-start;gap:12px}
+.kb-icon{width:36px;height:36px;border-radius:9px;display:grid;place-items:center;font-size:18px;flex:0 0 36px}
+.kb-name{font-size:15px;font-weight:600;color:var(--ink);line-height:1.35;letter-spacing:-.005em}
+.kb-stats{display:flex;gap:14px;font-size:12px;color:var(--ink-3);margin-top:auto}
+.kb-stats span{display:flex;align-items:center;gap:4px}
+.kb-foot{font-size:11.5px;color:var(--ink-4);margin-top:6px;padding-top:10px;border-top:1px dashed var(--line);display:flex;align-items:center;justify-content:space-between}
+.kb-card .accent-stripe{position:absolute;top:0;left:0;right:0;height:3px}
+.kb-card.create{border-style:dashed;background:transparent;color:var(--ink-3);align-items:center;justify-content:center;display:flex;gap:8px;min-height:138px}
+.kb-card.create:hover{background:var(--bg-soft);border-color:var(--ink-5);color:var(--ink-1);box-shadow:none}
+.today-grid{display:grid;grid-template-columns:1.4fr 1fr;gap:14px;margin-top:28px}
+.panel{background:var(--bg-elev);border:1px solid var(--line);border-radius:var(--radius-lg);padding:18px}
+.panel h4{margin:0 0 12px;font-size:13px;font-weight:500;color:var(--ink-3);letter-spacing:.04em;text-transform:uppercase}
+.todo-row{display:flex;align-items:center;gap:10px;padding:9px 0;border-top:1px solid var(--line-soft);font-size:13.5px}
+.todo-row:first-of-type{border-top:0}
+.todo-row .check{width:16px;height:16px;border-radius:4px;border:1.5px solid var(--ink-5);flex:0 0 16px}
+.todo-row.done .check{background:var(--ink);border-color:var(--ink);position:relative}
+.todo-row.done .check::after{content:"";position:absolute;left:4px;top:1.5px;width:4px;height:8px;border:solid #fff;border-width:0 1.5px 1.5px 0;transform:rotate(45deg)}
+.todo-row.done .label{color:var(--ink-4);text-decoration:line-through}
+.todo-row .badge{margin-left:auto;font-size:11px;padding:2px 7px;border-radius:999px;background:var(--bg-soft);color:var(--ink-3)}
+.todo-row .badge.urgent{background:#fef2f2;color:#b91c1c}
+.todo-row .badge.due{background:#fef9c3;color:#92400e}
+.streak{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-top:8px}
+.streak .day{height:28px;border-radius:5px;background:var(--bg-soft);display:grid;place-items:center;font-size:10px;color:var(--ink-4)}
+.streak .day.lvl1{background:#e9f5dc;color:var(--accent-ink)}
+.streak .day.lvl2{background:var(--lime);color:var(--lime-ink)}
+.streak .day.lvl3{background:#74a98a;color:#fff}
+.streak .day.lvl4{background:var(--accent);color:#fff;font-weight:600}
+.streak-meta{display:flex;justify-content:space-between;font-size:11.5px;color:var(--ink-4);margin-top:8px}
+
+.kb-detail{padding:32px 48px 80px;max-width:1080px;margin:0 auto}
+.kb-header{display:flex;align-items:center;gap:14px;margin-bottom:18px}
+.kb-header .kb-icon{width:44px;height:44px;font-size:22px;flex:0 0 44px;border-radius:11px}
+.kb-header h1{margin:0;font-family:var(--font-serif);font-size:24px;font-weight:600;letter-spacing:-.005em}
+.kb-header .sub{font-size:12.5px;color:var(--ink-4);margin-top:2px;display:flex;gap:10px}
+.kb-tabs{display:flex;gap:2px;border-bottom:1px solid var(--line);margin-top:18px;margin-bottom:18px}
+.kb-tab{padding:10px 14px;font-size:13px;color:var(--ink-3);position:relative;cursor:pointer}
+.kb-tab.active{color:var(--ink)}
+.kb-tab.active::after{content:"";position:absolute;left:14px;right:14px;bottom:-1px;height:2px;background:var(--ink);border-radius:1px}
+.kb-tab .count{font-size:11px;color:var(--ink-4);margin-left:5px}
+.file-row{display:grid;grid-template-columns:28px 1fr auto auto auto;gap:14px;padding:11px 12px;border-radius:8px;align-items:center;font-size:13.5px;cursor:pointer}
+.file-row+.file-row{border-top:1px solid var(--line-soft);border-radius:0}
+.file-row:hover{background:var(--bg-soft)}
+.file-row .ftype{font-size:16px}
+.file-row .fname{color:var(--ink);font-weight:500}
+.file-row .fmeta{font-size:11.5px;color:var(--ink-4);margin-top:2px;display:flex;gap:8px}
+.file-row .fmeta .pill{padding:1px 6px;border-radius:4px;font-size:10.5px;font-weight:500;letter-spacing:.02em}
+.pill-ok{background:#e7f7ee;color:var(--good)}
+.pill-pending{background:#fef9c3;color:#854d0e}
+.pill-info{background:var(--accent-soft);color:var(--accent-ink)}
+.file-row .fsize,.file-row .ftime{font-size:12px;color:var(--ink-4)}
+.file-row .fact{color:var(--ink-4);padding:4px;border-radius:6px}
+.file-row .fact:hover{background:rgba(20,20,31,.06);color:var(--ink-1)}
+.upload-zone{border:1.5px dashed var(--line);border-radius:var(--radius-lg);padding:22px;text-align:center;color:var(--ink-3);font-size:13px;margin-bottom:20px}
+.upload-zone strong{color:var(--ink-1)}
+
+.read{display:grid;grid-template-columns:240px minmax(0,1fr) 360px;height:100%;min-height:0}
+.read.no-ai{grid-template-columns:240px minmax(0,1fr)}
+.read.no-outline{grid-template-columns:minmax(0,1fr) 360px}
+.read.no-outline.no-ai{grid-template-columns:minmax(0,1fr)}
+.read-top{height:56px;flex:0 0 56px;display:flex;align-items:center;padding:0 20px;border-bottom:1px solid var(--line);background:var(--bg);position:relative}
+.read-top .left,.read-top .right{display:flex;align-items:center;gap:8px;flex:1;font-size:13px;color:var(--ink-3)}
+.read-top .right{justify-content:flex-end}
+.read-top .file-name{color:var(--ink-1);font-weight:500}
+.read-top .seg{position:absolute;left:50%;transform:translateX(-50%);display:flex;background:var(--bg-soft);padding:3px;border-radius:9px}
+.seg-btn{padding:6px 16px;font-size:13px;font-weight:500;color:var(--ink-3);border-radius:7px;transition:all .12s;display:flex;align-items:center;gap:6px}
+.seg-btn.active{background:#fff;color:var(--ink);box-shadow:var(--shadow-sm)}
+.seg-btn:hover:not(.active){color:var(--ink-1)}
+.outline{border-right:1px solid var(--line);padding:20px 12px;overflow-y:auto;background:var(--bg)}
+.outline h5{margin:0 0 10px 8px;font-size:11px;font-weight:500;color:var(--ink-4);text-transform:uppercase;letter-spacing:.08em}
+.out-item{display:block;padding:5px 8px;font-size:13px;color:var(--ink-2);border-radius:6px;cursor:pointer;line-height:1.5;border-left:2px solid transparent;padding-left:10px;margin-left:-2px}
+.out-item.lvl-2{padding-left:22px;font-size:12.5px;color:var(--ink-3)}
+.out-item.lvl-3{padding-left:34px;font-size:12.5px;color:var(--ink-4)}
+.out-item:hover{color:var(--ink-1);background:var(--bg-soft)}
+.out-item.active{color:var(--accent);border-left-color:var(--accent);background:var(--accent-soft)}
+.note-pane{overflow-y:auto;background:var(--bg)}
+.note-content{font-family:"Songti SC","Source Han Serif SC","Noto Serif SC","STSong",SimSun,serif;font-size:16px;line-height:1.9;color:var(--ink-1);max-width:720px;margin:0 auto;padding:48px 56px 120px;letter-spacing:.015em}
+.note-content h1{font-family:"Songti SC","Source Han Serif SC","Noto Serif SC","STSong",SimSun,serif;font-size:26px;font-weight:600;line-height:1.3;margin:0 0 6px;color:var(--ink);letter-spacing:-.01em}
+.note-content .doc-sub{font-size:12.5px;color:var(--ink-4);margin-bottom:28px;display:flex;gap:12px;align-items:center;border-bottom:1px solid var(--line);padding-bottom:18px}
+.note-content h2{font-family:"Songti SC","Source Han Serif SC","Noto Serif SC","STSong",SimSun,serif;font-size:20px;font-weight:600;margin:36px 0 12px;color:var(--ink-1);letter-spacing:-.005em}
+.note-content h3{font-size:15.5px;font-weight:600;margin:24px 0 8px;color:var(--ink-1);padding-bottom:5px;border-bottom:1px solid var(--line-soft)}
+.note-content p{margin:0 0 14px;color:var(--ink-2)}
+.note-content strong{color:var(--ink);font-weight:600;background:linear-gradient(transparent 60%,var(--lime-soft) 60%);padding:0 1px}
+.note-content em{font-style:normal;color:var(--accent-ink);font-weight:500}
+.note-content ul,.note-content ol{padding-left:22px;margin:8px 0 14px}
+.note-content li{margin:4px 0;line-height:1.8;color:var(--ink-2)}
+.note-content li::marker{color:var(--ink-5)}
+.note-content code{font-family:var(--font-mono);font-size:13px;background:var(--bg-soft);padding:1px 5px;border-radius:4px;color:var(--accent-ink)}
+.note-content blockquote{border-left:3px solid var(--accent);background:var(--accent-soft);padding:12px 16px;margin:18px 0;border-radius:0 8px 8px 0;color:var(--ink-2);font-size:14px}
+.note-content blockquote p:last-child{margin-bottom:0}
+.note-content.editing{outline:none;box-shadow:inset 3px 0 0 var(--accent);border-radius:0 6px 6px 0}
+.note-content p .ai-anchor{display:none}
+.formula{background:linear-gradient(180deg,#fafdf6 0%,#f3f7e9 100%);border:1px solid #dde8c5;border-radius:12px;padding:26px 28px 22px;margin:22px 0;text-align:center;color:var(--ink-1);position:relative;box-shadow:0 1px 0 rgba(255,255,255,.8) inset,0 1px 2px rgba(20,20,31,.03)}
+.formula .katex{font-size:1.25em}
+.formula .label{position:absolute;top:10px;left:14px;font-family:var(--font-mono);font-size:10px;color:var(--accent-ink);font-style:normal;letter-spacing:.08em;text-transform:uppercase;background:var(--accent-soft);padding:2px 7px;border-radius:4px;font-weight:500}
+.formula .num{position:absolute;top:50%;right:16px;transform:translateY(-50%);font-family:var(--font-mono);font-size:11px;color:var(--ink-4)}
+.note-content .katex{font-size:1em}
+.note-content p .katex,.note-content li .katex{vertical-align:-.05em}
+.callout{background:var(--bg-elev);border:1px solid var(--line);border-radius:10px;padding:14px 16px;margin:18px 0;display:grid;grid-template-columns:22px 1fr;gap:12px;font-size:14px;line-height:1.75}
+.callout .ico{font-size:16px}
+.callout.tip{background:rgba(45,106,79,.06);border-color:rgba(45,106,79,.20);color:var(--accent-ink)}
+.orig-doc{max-width:820px;margin:0 auto;padding:32px 48px 120px}
+.orig-page{background:#fff;border:1px solid var(--line);border-radius:6px;padding:56px 64px;margin-bottom:18px;box-shadow:var(--shadow-sm);font-family:var(--font-zh);font-size:14.5px;line-height:1.8;color:var(--ink-2);position:relative}
+.orig-page .pn{position:absolute;top:14px;right:18px;font-size:11px;color:var(--ink-5);font-family:var(--font-mono)}
+.orig-page h2{font-family:var(--font-serif);font-size:20px;margin:0 0 12px;color:var(--ink)}
+.ai-eq-block{background:var(--accent-soft);padding:10px 12px;border-radius:8px;margin:10px 0;text-align:center;color:var(--accent-ink);border:1px solid rgba(45,106,79,.18)}
+.ai-eq-block .katex{font-size:1.05em}
+
+.ai-pane{border-left:1px solid var(--line);background:var(--bg);display:flex;flex-direction:column;min-height:0}
+.ai-head{height:44px;flex:0 0 44px;display:flex;align-items:center;padding:0 14px;border-bottom:1px solid var(--line);font-size:12.5px;color:var(--ink-3)}
+.ai-head .pulse{width:7px;height:7px;border-radius:50%;background:var(--good);margin-right:8px;animation:pulse 2s infinite}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(21,128,61,.4)}70%{box-shadow:0 0 0 6px rgba(21,128,61,0)}100%{box-shadow:0 0 0 0 rgba(21,128,61,0)}}
+.ai-msgs{flex:1;overflow-y:auto;padding:18px 16px;display:flex;flex-direction:column;gap:14px}
+.msg{display:flex;flex-direction:column;gap:5px;max-width:100%}
+.msg .who{font-size:11px;color:var(--ink-4);padding:0 4px}
+.msg-bubble{padding:10px 13px;border-radius:10px;font-size:13.5px;line-height:1.7;background:var(--bg-elev);color:var(--ink-1);border:1px solid var(--line)}
+.msg.user .msg-bubble{background:var(--accent);color:#fff;border-color:var(--accent)}
+.msg.user{align-items:flex-end}
+.msg.user .msg-bubble{max-width:86%}
+.msg.ai .msg-bubble strong{color:var(--ink);font-weight:600}
+.msg .src{display:flex;gap:6px;flex-wrap:wrap;padding:0 4px;font-size:11px}
+.src-chip{display:inline-flex;align-items:center;gap:4px;padding:2px 7px;border-radius:5px;background:var(--bg-soft);color:var(--ink-3);font-size:10.5px;cursor:pointer}
+.src-chip:hover{background:var(--accent-soft);color:var(--accent-ink)}
+.msg-actions{display:flex;gap:10px;padding:0 4px;font-size:11px;color:var(--ink-4)}
+.msg-actions span{cursor:pointer}
+.msg-actions span:hover{color:var(--ink-1)}
+.ai-input{border-top:1px solid var(--line);padding:12px;display:flex;flex-direction:column;gap:8px}
+.ai-quick{display:flex;gap:6px;flex-wrap:wrap}
+.qc{font-size:11.5px;padding:4px 9px;border-radius:999px;background:var(--bg-soft);color:var(--ink-2);cursor:pointer}
+.qc:hover{background:#ebeae3}
+.ai-textbox{background:var(--bg-elev);border:1px solid var(--line);border-radius:10px;padding:10px 10px 8px;display:flex;flex-direction:column;gap:6px}
+.ai-textbox:focus-within{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+.ai-textbox textarea{border:0;outline:0;resize:none;background:transparent;font-size:13.5px;line-height:1.55;min-height:40px;max-height:140px;padding:4px 4px 0;font-family:var(--font-zh)}
+.ai-toolrow{display:flex;align-items:center;gap:6px}
+.ai-toolrow .icon-btn{width:26px;height:26px;display:grid;place-items:center;border-radius:6px;color:var(--ink-3)}
+.ai-toolrow .icon-btn:hover{background:var(--bg-soft);color:var(--ink-1)}
+.ai-toolrow .send{margin-left:auto;height:28px;padding:0 12px;background:var(--accent);color:#fff;border-radius:7px;font-size:12px;font-weight:500;display:inline-flex;align-items:center;gap:5px}
+.ai-toolrow .send:hover{background:#1f4d3a}
+.ai-toolrow .send:disabled{background:var(--ink-5);color:#fff;cursor:not-allowed}
+
+.recorder{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:#15291f;color:#fff;border-radius:14px;padding:12px 14px;display:flex;align-items:center;gap:14px;box-shadow:var(--shadow-lg);z-index:50;min-width:380px}
+.rec-dot{width:9px;height:9px;border-radius:50%;background:#ef4444;animation:blink 1.6s infinite}
+@keyframes blink{50%{opacity:.3}}
+.rec-time{font-family:var(--font-mono);font-size:14px}
+.rec-wave{display:flex;align-items:center;gap:2px;flex:1}
+.rec-wave i{display:block;width:2px;background:var(--lime);border-radius:2px;animation:wave 1.2s infinite ease-in-out}
+@keyframes wave{0%,100%{height:4px}50%{height:18px}}
+.rec-text{font-size:12px;color:rgba(233,246,88,.85);max-width:160px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.rec-btn{width:32px;height:32px;border-radius:8px;display:grid;place-items:center;background:rgba(255,255,255,.06);color:#fff}
+.rec-btn:hover{background:rgba(255,255,255,.14)}
+.rec-btn.stop{background:#ef4444}
+
+.app.vibe-focused .topbar .stat,.app.vibe-focused .topbar .icon-btn,.app.vibe-focused .read-top .right .btn-ghost:not(:last-child){display:none}
+.app.vibe-focused .topbar{border-bottom-color:transparent}
+.app.vibe-focused .note-content{padding-top:80px;padding-bottom:160px}
+.app.vibe-focused .dash{padding-top:64px}
+.app.vibe-focused .dash-hello{font-size:36px}
+.app.vibe-lively .kb-grid{gap:10px}
+.app.vibe-lively .kb-card{min-height:124px;padding:14px 14px 12px}
+.app.vibe-lively .kb-card .accent-stripe{height:5px}
+.app.vibe-lively .dash-hello{background:linear-gradient(92deg,var(--ink) 60%,var(--accent) 100%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+.app.vibe-lively .note-content strong{background:linear-gradient(transparent 55%,var(--lime) 55%)}
+.app.mood-lab .note-content{font-family:var(--font-zh);font-size:14.5px;line-height:1.7;letter-spacing:0}
+.app.mood-lab .note-content h1,.app.mood-lab .note-content h2{font-family:var(--font-zh);letter-spacing:-.01em}
+.app.mood-lab .note-content h1{font-size:22px}
+.app.mood-lab .note-content h2{font-size:17.5px;margin-top:28px}
+.app.mood-lab .formula{background:var(--ink);border-color:var(--ink);color:#fff;border-radius:6px;padding:18px 22px}
+.app.mood-lab .formula .label{background:rgba(233,246,88,.18);color:var(--lime)}
+.app.mood-lab .formula .katex{color:#fff}
+.app.mood-lab .note-content strong{background:none;color:var(--accent)}
+.app.mood-lab .dash-hello{font-family:var(--font-zh);font-size:24px;font-weight:600}
+
+.tw-vibe{display:grid;gap:8px}
+.tw-vibe-card{border:1px solid var(--line);border-radius:10px;padding:10px 12px;cursor:pointer;transition:all .15s;display:grid;grid-template-columns:56px 1fr;gap:12px;align-items:center;background:var(--bg-elev)}
+.tw-vibe-card:hover{border-color:var(--ink-4)}
+.tw-vibe-card.on{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+.tw-vibe-mini{width:56px;height:36px;border-radius:5px;background:var(--bg-soft);display:flex;gap:2px;padding:3px;overflow:hidden;border:1px solid var(--line-soft)}
+.tw-vibe-mini .m-side{width:8px;background:var(--ink-5);border-radius:2px}
+.tw-vibe-mini .m-main{flex:1;background:#fff;border-radius:2px}
+.tw-vibe-mini .m-ai{width:12px;background:var(--accent);opacity:.35;border-radius:2px}
+.tw-vibe-card.vibe-card-focused .m-side,.tw-vibe-card.vibe-card-focused .m-ai{display:none}
+.tw-vibe-card.vibe-card-lively .m-ai{background:var(--lime);opacity:1}
+.tw-vibe-title{font-size:13px;font-weight:600;color:var(--ink);margin-bottom:2px}
+.tw-vibe-desc{font-size:11.5px;color:var(--ink-4);line-height:1.4}
+.tw-palette{display:grid;gap:6px}
+.tw-palette-card{display:flex;align-items:center;gap:10px;border:1px solid var(--line);border-radius:9px;padding:8px 10px;cursor:pointer;transition:all .15s;background:var(--bg-elev)}
+.tw-palette-card:hover{border-color:var(--ink-4)}
+.tw-palette-card.on{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+.tw-palette-swatches{display:flex;flex-direction:column;gap:2px;flex-shrink:0}
+.tw-palette-swatches span{display:block;width:22px;height:12px;border-radius:3px;border:1px solid rgba(0,0,0,.06)}
+.tw-palette-title{font-size:12.5px;font-weight:600;color:var(--ink)}
+.tw-palette-desc{font-size:11px;color:var(--ink-4);margin-top:1px}
+.tw-mood{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.tw-mood-card{border:1px solid var(--line);border-radius:9px;padding:8px 10px;cursor:pointer;transition:all .15s;display:flex;align-items:center;gap:10px;background:var(--bg-elev)}
+.tw-mood-card:hover{border-color:var(--ink-4)}
+.tw-mood-card.on{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft);background:var(--accent-soft)}
+.tw-mood-glyph{width:28px;height:28px;border-radius:6px;display:grid;place-items:center;background:var(--lime);color:var(--lime-ink);font-family:"Songti SC",serif;font-size:16px;font-weight:600}
+.tw-mood-title{font-size:12.5px;font-weight:600;color:var(--ink)}
+.tw-mood-sub{font-size:10.5px;color:var(--ink-4);margin-top:1px}
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script type="text/babel">
+
+/* ── Tweaks panel ─────────────────────────────────────────────────────────── */
+const __TWK = `
+.twk-panel{position:fixed;right:16px;bottom:16px;z-index:9999;width:280px;max-height:calc(100vh - 32px);display:flex;flex-direction:column;background:rgba(250,249,247,.94);color:#29261b;-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);border:.5px solid rgba(255,255,255,.6);border-radius:14px;box-shadow:0 12px 40px rgba(0,0,0,.18);font:11.5px/1.4 ui-sans-serif,system-ui,sans-serif;overflow:hidden}
+.twk-hd{display:flex;align-items:center;justify-content:space-between;padding:10px 8px 10px 14px;cursor:move;user-select:none}
+.twk-hd b{font-size:12px;font-weight:600}
+.twk-x{appearance:none;border:0;background:transparent;color:rgba(41,38,27,.55);width:22px;height:22px;border-radius:6px;cursor:pointer;font-size:13px}
+.twk-x:hover{background:rgba(0,0,0,.06);color:#29261b}
+.twk-body{padding:2px 14px 14px;display:flex;flex-direction:column;gap:10px;overflow-y:auto;min-height:0}
+.twk-sect{font-size:10px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:rgba(41,38,27,.45);padding:10px 0 0}
+.twk-sect:first-child{padding-top:0}
+.twk-row-h{display:flex;flex-direction:row;align-items:center;justify-content:space-between;gap:10px}
+.twk-lbl{display:flex;justify-content:space-between;align-items:baseline;color:rgba(41,38,27,.72)}
+.twk-lbl>span:first-child{font-weight:500}
+.twk-toggle{position:relative;width:32px;height:18px;border:0;border-radius:999px;background:rgba(0,0,0,.15);transition:background .15s;cursor:pointer;padding:0}
+.twk-toggle[data-on="1"]{background:#34c759}
+.twk-toggle i{position:absolute;top:2px;left:2px;width:14px;height:14px;border-radius:50%;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.25);transition:transform .15s}
+.twk-toggle[data-on="1"] i{transform:translateX(14px)}
+.twk-btn{height:26px;padding:0 12px;border:0;border-radius:7px;background:rgba(0,0,0,.06);color:#29261b;font:inherit;font-weight:500;cursor:pointer;margin-bottom:4px;display:block;width:100%;text-align:left}
+.twk-btn:hover{background:rgba(0,0,0,.1)}
+`;
+
+function useTweaks(defaults) {
+  const [values, setValues] = React.useState(defaults);
+  const setTweak = React.useCallback((k, v) => {
+    setValues(prev => ({ ...prev, [k]: v }));
+  }, []);
+  return { tweaks: values, setTweak };
+}
+
+function TweaksPanel({ title, children }) {
+  const [open, setOpen] = React.useState(false);
+  const ref = React.useRef(null);
+  const off = React.useRef({ x: 16, y: 16 });
+
+  React.useEffect(() => {
+    const h = e => {
+      if (e?.data?.type === '__activate_edit_mode') setOpen(true);
+      if (e?.data?.type === '__deactivate_edit_mode') setOpen(false);
+    };
+    window.addEventListener('message', h);
+    window.parent.postMessage({ type: '__edit_mode_available' }, '*');
+    return () => window.removeEventListener('message', h);
+  }, []);
+
+  const drag = e => {
+    const p = ref.current; if (!p) return;
+    const r = p.getBoundingClientRect();
+    const ox = window.innerWidth - r.right, oy = window.innerHeight - r.bottom;
+    const sx = e.clientX, sy = e.clientY;
+    const mv = ev => {
+      const nx = Math.max(8, Math.min(window.innerWidth - p.offsetWidth - 8, (ox - (ev.clientX - sx))));
+      const ny = Math.max(8, Math.min(window.innerHeight - p.offsetHeight - 8, (oy - (ev.clientY - sy))));
+      off.current = { x: nx, y: ny };
+      p.style.right = nx + 'px'; p.style.bottom = ny + 'px';
+    };
+    const up = () => { window.removeEventListener('mousemove', mv); window.removeEventListener('mouseup', up); };
+    window.addEventListener('mousemove', mv); window.addEventListener('mouseup', up);
+  };
+
+  if (!open) return null;
+  return (
+    <>
+      <style>{__TWK}</style>
+      <div ref={ref} className="twk-panel" style={{ right: off.current.x, bottom: off.current.y }}>
+        <div className="twk-hd" onMouseDown={drag}>
+          <b>{title || 'Tweaks'}</b>
+          <button className="twk-x" onClick={() => { setOpen(false); window.parent.postMessage({ type: '__edit_mode_dismissed' }, '*'); }}>✕</button>
+        </div>
+        <div className="twk-body">{children}</div>
+      </div>
+    </>
+  );
+}
+
+function TweakSection({ title, children }) {
+  return <><div className="twk-sect">{title}</div>{children}</>;
+}
+function TweakToggle({ label, value, onChange }) {
+  return (
+    <div className="twk-row-h">
+      <div className="twk-lbl"><span>{label}</span></div>
+      <button type="button" className="twk-toggle" data-on={value ? '1' : '0'} onClick={() => onChange(!value)}><i /></button>
+    </div>
+  );
+}
+function TweakButton({ label, onClick }) {
+  return <button type="button" className="twk-btn" onClick={onClick}>{label}</button>;
+}
+
+/* ── Icons ────────────────────────────────────────────────────────────────── */
+const Icon = ({ name, size = 16, stroke = 1.6 }) => {
+  const p = {
+    search:"M11 19a8 8 0 1 1 0-16 8 8 0 0 1 0 16Zm10 2-4.35-4.35",
+    plus:"M12 5v14M5 12h14",note:"M5 4h11l4 4v12a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2Zm10 0v5h5",
+    file:"M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8l-5-5Zm0 0v5h5",
+    pdf:"M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8l-5-5Zm0 0v5h5M9 14h6M9 17h4",
+    chat:"M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v10Z",
+    mic:"M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Zm-7 9a7 7 0 0 0 14 0M12 19v3M8 22h8",
+    settings:"M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6Zm7.4-3a7.3 7.3 0 0 0-.1-1.4l2.1-1.6-2-3.5-2.5.9a7 7 0 0 0-2.4-1.4L14 2h-4l-.5 2.6a7 7 0 0 0-2.4 1.4l-2.5-.9-2 3.5 2.1 1.6a7.3 7.3 0 0 0 0 2.8L2.6 14.6l2 3.5 2.5-.9a7 7 0 0 0 2.4 1.4L10 22h4l.5-2.6a7 7 0 0 0 2.4-1.4l2.5.9 2-3.5-2.1-1.6c.1-.4.1-.9.1-1.4Z",
+    home:"M3 12 12 3l9 9M5 10v9a1 1 0 0 0 1 1h4v-6h4v6h4a1 1 0 0 0 1-1v-9",
+    clock:"M12 22a10 10 0 1 1 0-20 10 10 0 0 1 0 20Zm0-16v6l4 2",
+    bookmark:"M5 21V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16l-7-4-7 4Z",
+    arrowL:"M19 12H5M12 19l-7-7 7-7",
+    upload:"M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12",
+    more:"M5 12h.01M12 12h.01M19 12h.01",
+    edit:"M12 20h9M16.5 3.5a2.1 2.1 0 1 1 3 3L7 19l-4 1 1-4 12.5-12.5Z",
+    link:"M10 13a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1 1M14 11a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1-1",
+    pause:"M7 4h4v16H7zM13 4h4v16h-4z",
+    paperclip:"M21 11l-9 9a5 5 0 0 1-7-7l9-9a3.5 3.5 0 1 1 5 5l-9 9a2 2 0 0 1-3-3l8-8",
+    crop:"M6 2v14a2 2 0 0 0 2 2h14M2 6h14a2 2 0 0 1 2 2v14",
+    sidebar:"M3 4h18a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1Zm6 0v16"
+  };
+  const d = p[name]; if (!d) return null;
+  return <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={stroke} strokeLinecap="round" strokeLinejoin="round"><path d={d}/></svg>;
+};
+
+const TeX = ({ children, display=false }) => {
+  const ref = React.useRef(null);
+  React.useEffect(() => {
+    const render = () => { if (!ref.current||!window.katex) return; try { window.katex.render(children,ref.current,{throwOnError:false,displayMode:display,output:"html"}); } catch{} };
+    if (window.katex) render(); else { const id=setInterval(()=>{ if(window.katex){render();clearInterval(id);} },50); return ()=>clearInterval(id); }
+  }, [children, display]);
+  return <span ref={ref}>{children}</span>;
+};
+
+/* ── Sidebar ──────────────────────────────────────────────────────────────── */
+function Sidebar({ route, setRoute, kbs, activeKb, onCollapse }) {
+  return (
+    <aside className="sidebar">
+      <div className="brand">
+        <div className="brand-mark">
+          <svg width="22" height="22" viewBox="0 0 32 32" fill="none">
+            <g transform="skewX(-14) translate(2 0)">
+              <rect x="3" y="6" width="20" height="3.4" rx="1.2" fill="#15291f"/>
+              <rect x="3" y="13.5" width="20" height="3.4" rx="1.2" fill="#15291f"/>
+              <rect x="3" y="21" width="11" height="3.4" rx="1.2" fill="#15291f"/>
+            </g>
+          </svg>
+        </div>
+        <div className="brand-name">Wayfare</div>
+        <button className="sb-toggle" style={{marginLeft:"auto"}} onClick={onCollapse} title="收起侧边栏"><Icon name="sidebar" size={15}/></button>
+      </div>
+      <div className="side-section">
+        <div className={"side-item"+(route==="home"?" active":"")} onClick={()=>setRoute("home")}><span className="ico"><Icon name="home"/></span>主页</div>
+        <div className={"side-item"+(route==="today"?" active":"")} onClick={()=>setRoute("today")}><span className="ico"><Icon name="clock"/></span>今日学习<span className="count">2h 18m</span></div>
+        <div className="side-item"><span className="ico"><Icon name="search"/></span>全局搜索<span className="count">⌘K</span></div>
+      </div>
+      <div className="side-section">
+        <div className="side-label"><span>知识库</span><button title="新建">＋</button></div>
+        {kbs.map(k=>(
+          <div key={k.id} className={"side-item"+(activeKb===k.id&&route!=="home"?" active":"")} onClick={()=>setRoute({kind:"kb",id:k.id})}>
+            <span className="ico" style={{color:k.color}}>●</span>
+            <span style={{overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap"}}>{k.name}</span>
+            <span className="count">{k.fileCount}</span>
+          </div>
+        ))}
+      </div>
+      <div className="side-foot"><div className="avatar">明</div><div><div className="who">小明</div></div></div>
+    </aside>
+  );
+}
+
+function Topbar({ crumbs, sidebarHidden, onShowSidebar }) {
+  return (
+    <div className="topbar">
+      {sidebarHidden && <button className="sb-toggle" onClick={onShowSidebar} style={{marginRight:4}}><Icon name="sidebar" size={15}/></button>}
+      <div className="crumbs">
+        {crumbs.map((c,i)=><React.Fragment key={i}>{i>0&&<span className="sep">/</span>}<span className={i===crumbs.length-1?"current":""}>{c}</span></React.Fragment>)}
+      </div>
+      <div className="right">
+        <div className="stat"><span className="dot"></span>同步至云端 · 28 秒前</div>
+        <button className="icon-btn" title="设置"><Icon name="settings"/></button>
+      </div>
+    </div>
+  );
+}
+
+/* ── KB colors & data ─────────────────────────────────────────────────────── */
+const KC = {
+  blue:{tint:"#dbeafe",ink:"#1e40af",stripe:"#3b82f6"},amber:{tint:"#fef3c7",ink:"#92400e",stripe:"#f59e0b"},
+  emerald:{tint:"#d1fae5",ink:"#065f46",stripe:"#10b981"},violet:{tint:"#ede9fe",ink:"#5b21b6",stripe:"#8b5cf6"},
+  rose:{tint:"#ffe4e6",ink:"#9f1239",stripe:"#f43f5e"},slate:{tint:"#e2e8f0",ink:"#334155",stripe:"#64748b"}
+};
+const KBS = [
+  {id:"calc",name:"微积分 A",      color:"blue",   glyph:"∫",   fileCount:12,noteCount:8, recCount:3,last:"2 小时前",tag:"本周 4h"},
+  {id:"la",  name:"线性代数",      color:"violet", glyph:"Λ",   fileCount:9, noteCount:5, recCount:2,last:"昨天",     tag:"本周 2h"},
+  {id:"ds",  name:"数据结构与算法", color:"emerald",glyph:"{ }",fileCount:14,noteCount:11,recCount:4,last:"3 小时前",tag:"本周 3h"},
+  {id:"game",name:"博弈论基础",     color:"amber",  glyph:"♟",  fileCount:0, noteCount:0, recCount:0,last:"今天创建",tag:"新建"},
+  {id:"phy", name:"大学物理 II",   color:"rose",   glyph:"Ψ",  fileCount:6, noteCount:3, recCount:1,last:"前天",     tag:"本周 1h"},
+];
+const FILES = [
+  {id:"f1",name:"lecture-03-多元函数微分学.pdf",pages:28,size:"3.2 MB",time:"2 小时前",note:true},
+  {id:"f2",name:"lecture-02-极限与连续.pdf",    pages:22,size:"2.8 MB",time:"上周三",  note:true},
+  {id:"f4",name:"习题册-第三章答案.pdf",         pages:14,size:"1.6 MB",time:"今天 09:11",pending:true},
+  {id:"f5",name:"复习提纲（老师补充）.pdf",       pages:6, size:"640 KB",time:"前天",   note:true},
+  {id:"f6",name:"微积分A 历年卷 2020-2024.pdf",   pages:42,size:"5.1 MB",time:"上月"},
+];
+const RECS = [
+  {id:"r1",name:"5月8日 课堂讲稿 — 偏导数与全微分",duration:"1:24:08",words:"8,230",time:"昨天 10:23"},
+  {id:"r2",name:"5月6日 课堂讲稿 — 多元函数极限",   duration:"0:58:42",words:"6,140",time:"5月6日"},
+  {id:"r3",name:"5月3日 习题课 — 求偏导例题精讲",   duration:"0:46:11",words:"4,820",time:"5月3日"},
+];
+
+/* ── Dashboard ────────────────────────────────────────────────────────────── */
+function Dashboard({ kbs, openKb }) {
+  return (
+    <div className="scroll"><div className="dash">
+      <div className="dash-greet">
+        <div>
+          <div className="dash-hello">你好，<em>小明</em>。</div>
+          <div className="dash-quote-en">The mind is not a vessel to be filled, but a fire to be kindled.<span className="by">— Plutarch</span></div>
+        </div>
+        <div className="dash-meta">今日学习 <b style={{color:"var(--ink-1)"}}>2 小时 18 分</b> · 本周 11h 02m</div>
+      </div>
+      <div className="dash-actions">
+        <button className="btn btn-primary"><Icon name="plus"/>新建知识库</button>
+        <button className="btn"><Icon name="upload"/>上传资料</button>
+        <button className="btn"><Icon name="mic"/>开始听记</button>
+        <div className="search"><span className="ico"><Icon name="search" size={14}/></span><input placeholder="搜索笔记、知识库、AI 对话…"/><span className="kbd">⌘K</span></div>
+      </div>
+      <div className="section-title"><h3>最近访问</h3><span className="more">查看全部 →</span></div>
+      <div className="kb-grid">
+        {kbs.map(k=>{const c=KC[k.color]||KC.slate; return(
+          <div key={k.id} className="kb-card" onClick={()=>openKb(k.id)}>
+            <div className="accent-stripe" style={{background:c.stripe}}/>
+            <div className="top"><div className="kb-icon" style={{background:c.tint,color:c.ink}}>{k.glyph}</div><div style={{minWidth:0}}><div className="kb-name">{k.name}</div></div></div>
+            <div className="kb-stats"><span><Icon name="file" size={12}/> {k.fileCount} 件原件</span><span><Icon name="note" size={12}/> {k.noteCount} 篇笔记</span>{k.recCount>0&&<span><Icon name="mic" size={12}/> {k.recCount} 篇录音文档</span>}</div>
+            <div className="kb-foot"><span>{k.last}</span><span>{k.tag}</span></div>
+          </div>
+        );})}
+        <div className="kb-card create"><Icon name="plus"/> 新建知识库</div>
+      </div>
+      <div className="section-title"><h3>今天</h3></div>
+      <div className="today-grid">
+        <div className="panel"><h4>学习清单</h4>
+          {[{done:true,label:"复习 第 3 章 · 多元函数微分",badge:"微积分",cls:""},
+            {done:false,label:"完成 博弈论 第二次作业",badge:"明天截止",cls:"due"},
+            {done:false,label:"整理 数据结构 红黑树章节笔记",badge:"数据结构",cls:""},
+            {done:false,label:"期末模拟测试 — AI 出题",badge:"高优",cls:"urgent"}].map((t,i)=>(
+            <div key={i} className={"todo-row"+(t.done?" done":"")}>
+              <span className="check"></span><span className="label">{t.label}</span><span className={"badge "+t.cls}>{t.badge}</span>
+            </div>
+          ))}
+        </div>
+        <div className="panel"><h4>本周专注</h4>
+          <div style={{display:"flex",alignItems:"baseline",gap:10,marginBottom:14}}>
+            <div style={{fontFamily:"var(--font-serif)",fontSize:32,fontWeight:600}}>11h 02m</div>
+            <div style={{fontSize:12,color:"var(--ink-4)"}}>较上周 +18%</div>
+          </div>
+          <div className="streak">{["一","二","三","四","五","六","日"].map((d,i)=>{const l=["lvl2","lvl3","lvl1","lvl2","lvl3","lvl4",""][i]; return <div key={i} className={"day "+(l||"")}>{d}</div>; })}</div>
+          <div className="streak-meta"><span>已连续学习 5 天</span><span style={{color:"var(--accent)"}}>+ 12 番茄</span></div>
+        </div>
+      </div>
+    </div></div>
+  );
+}
+
+/* ── KBDetail ─────────────────────────────────────────────────────────────── */
+function KBDetail({ kb, files, recordings, openFile }) {
+  const c = KC[kb.color]||KC.slate;
+  const [tab,setTab] = React.useState("files");
+  return (
+    <div className="scroll"><div className="kb-detail">
+      <div className="kb-header">
+        <div className="kb-icon" style={{background:c.tint,color:c.ink}}>{kb.glyph}</div>
+        <div style={{flex:1,minWidth:0}}><h1>{kb.name}</h1><div className="sub"><span>{kb.fileCount} 件原件 · {kb.noteCount} 篇笔记 · {kb.recCount||0} 篇录音文档</span><span>·</span><span>最后更新 {kb.last}</span></div></div>
+        <div style={{display:"flex",gap:8}}><button className="btn"><Icon name="upload" size={14}/>上传</button><button className="btn"><Icon name="mic" size={14}/>听记</button></div>
+      </div>
+      <div className="kb-tabs">
+        {[{k:"files",l:"原件",n:files.length},{k:"notes",l:"笔记",n:kb.noteCount},{k:"rec",l:"录音文档",n:recordings.length},{k:"quiz",l:"练习与公式",n:3},{k:"map",l:"知识图谱",n:null}].map(t=>(
+          <div key={t.k} className={"kb-tab"+(tab===t.k?" active":"")} onClick={()=>setTab(t.k)}>{t.l}{t.n!=null&&<span className="count">{t.n}</span>}</div>
+        ))}
+      </div>
+      {tab==="files"&&<><div className="upload-zone"><Icon name="upload"/><div style={{marginTop:6}}><strong>拖拽文件到此处</strong>，或点击选择 — 支持 PDF / DOC</div></div>
+        <div className="panel" style={{padding:0}}>{files.map(f=>(
+          <div key={f.id} className="file-row" onClick={()=>openFile(f.id,"file")}>
+            <div className="ftype" style={{color:"#dc2626"}}><Icon name="pdf"/></div>
+            <div><div className="fname">{f.name}</div><div className="fmeta"><span><Icon name="file" size={11}/> {f.pages} 页</span>{f.note&&<span className="pill pill-info">已生成笔记</span>}{f.pending&&<span className="pill pill-pending">解析中 · 64%</span>}</div></div>
+            <div className="fsize">{f.size}</div><div className="ftime">{f.time}</div>
+            <button className="fact" onClick={e=>e.stopPropagation()}><Icon name="more"/></button>
+          </div>
+        ))}</div></>}
+      {tab==="notes"&&<div className="panel" style={{padding:18}}><div style={{fontSize:13,color:"var(--ink-3)"}}>由 AI 从原件生成的结构化笔记会聚合在这里。</div></div>}
+      {tab==="rec"&&<><div className="upload-zone"><Icon name="mic"/><div style={{marginTop:6}}><strong>开始一节课堂录音</strong>，结束后 Wayfare 会自动整理为结构化讲稿。原始录音不会保存。</div></div>
+        <div className="panel" style={{padding:0}}>{recordings.map(r=>(
+          <div key={r.id} className="file-row" onClick={()=>openFile(r.id,"rec")}>
+            <div className="ftype" style={{color:"#0891b2"}}><Icon name="note"/></div>
+            <div><div className="fname">{r.name}</div><div className="fmeta"><span><Icon name="clock" size={11}/> 来自 {r.duration} 课堂录音</span><span className="pill pill-ok">结构化讲稿</span><span className="pill pill-info">已纳入笔记</span></div></div>
+            <div className="fsize">{r.words} 字</div><div className="ftime">{r.time}</div>
+            <button className="fact" onClick={e=>e.stopPropagation()}><Icon name="more"/></button>
+          </div>
+        ))}</div></>}
+      {tab==="quiz"&&<div className="panel" style={{padding:18}}><div style={{fontSize:13,color:"var(--ink-3)"}}>AI 出题与公式 CheatSheet。</div></div>}
+      {tab==="map"&&<div className="panel" style={{padding:18}}><div style={{fontSize:13,color:"var(--ink-3)"}}>本课程与其他知识库之间的关联图谱。</div></div>}
+    </div></div>
+  );
+}
+
+/* ── Reading View ─────────────────────────────────────────────────────────── */
+const OUTLINE = [
+  {id:"h1",lvl:1,label:"第三章 多元函数微分学"},{id:"h2-1",lvl:2,label:"3.1 多元函数与偏导数"},
+  {id:"h3-1",lvl:3,label:"3.1.1 多元函数的概念"},{id:"h3-2",lvl:3,label:"3.1.2 偏导数的定义与几何意义"},
+  {id:"h2-2",lvl:2,label:"3.2 全微分"},{id:"h3-3",lvl:3,label:"3.2.1 全微分的存在条件"},
+  {id:"h3-4",lvl:3,label:"3.2.2 一阶微分形式不变性"},{id:"h2-3",lvl:2,label:"3.3 复合函数与隐函数求导"},
+  {id:"h2-4",lvl:2,label:"3.4 方向导数与梯度"},{id:"h2-5",lvl:2,label:"3.5 多元函数极值"},
+];
+
+function ReadingView({ kb, file, setRoute, view, setView, showOutline, showAI, toggleAI }) {
+  const [ao,setAo]=React.useState("h2-1"), [edit,setEdit]=React.useState(false);
+  return (
+    <div className="main">
+      <div className="read-top">
+        <div className="left">
+          <button className="btn btn-ghost" onClick={()=>setRoute({kind:"kb",id:kb.id})}><Icon name="arrowL" size={14}/>返回</button>
+          <span style={{color:"var(--ink-5)"}}>·</span><span style={{color:"var(--ink-3)"}}>{kb.name}</span>
+          <span style={{color:"var(--ink-5)"}}>/</span><span className="file-name">{file.name}</span>
+        </div>
+        <div className="seg">
+          <button className={"seg-btn"+(view==="orig"?" active":"")} onClick={()=>setView("orig")}><Icon name="file" size={13}/>原文</button>
+          <button className={"seg-btn"+(view==="note"?" active":"")} onClick={()=>setView("note")}><Icon name="note" size={13}/>结构化笔记</button>
+        </div>
+        <div className="right">
+          {view==="note"&&<button className={"btn"+(edit?" btn-accent":" btn-ghost")} onClick={()=>setEdit(e=>!e)}><Icon name="edit" size={14}/>{edit?"编辑中":"编辑"}</button>}
+          <button className="btn btn-ghost" onClick={toggleAI}><Icon name="chat" size={14}/>{showAI?" 收起助手":" AI 助手"}</button>
+        </div>
+      </div>
+      <div className={"read"+(showOutline?"":" no-outline")+(showAI?"":" no-ai")} style={{flex:1,minHeight:0,overflow:"hidden"}}>
+        {showOutline&&<aside className="outline"><h5>大纲</h5>{OUTLINE.map(o=><a key={o.id} className={"out-item lvl-"+o.lvl+(ao===o.id?" active":"")} onClick={()=>setAo(o.id)}>{o.label}</a>)}</aside>}
+        <div className="note-pane scroll">{view==="note"?<StructuredNote editing={edit}/>:<OriginalDoc/>}</div>
+        {showAI&&<AIPanel kb={kb}/>}
+      </div>
+    </div>
+  );
+}
+
+function StructuredNote({ editing }) {
+  return (
+    <article className={"note-content"+(editing?" editing":"")} contentEditable={editing} suppressContentEditableWarning>
+      <h1>第三章 · 多元函数微分学</h1>
+      <div className="doc-sub" contentEditable={false}>
+        <span>lecture-03-讲义.pdf</span><span>·</span><span>共 28 页</span><span>·</span>
+        <span style={{color:"var(--accent-ink)"}}>高保真模式</span><span style={{marginLeft:"auto"}}>已生成 · 2 小时前</span>
+      </div>
+      <h2>3.1 多元函数与偏导数</h2>
+      <p>在一元函数 <TeX>{"y = f(x)"}</TeX> 中，因变量只随一个自变量变化。但在实际工程问题中，常需考察<strong>多个自变量</strong>同时变化对因变量的影响。</p>
+      <h3>3.1.1 多元函数的概念</h3>
+      <p>设 <TeX>{"D \\subseteq \\mathbb{R}^n"}</TeX> 是一个非空点集。若对每一点按某种法则都有唯一的实数 <TeX>{"z"}</TeX> 与之对应，则称该法则为定义在 <TeX>{"D"}</TeX> 上的<strong>n 元函数</strong>，当 <TeX>{"n=2"}</TeX> 时记作 <TeX>{"z=f(x,y)"}</TeX>。</p>
+      <ul>
+        <li>定义域 <TeX>{"D"}</TeX> 是 <TeX>{"\\mathbb{R}^n"}</TeX> 中的点集，可以是<strong>闭区域、开区域或一般区域</strong>。</li>
+        <li>函数图像是 <TeX>{"\\mathbb{R}^{n+1}"}</TeX> 中的<strong>一张超曲面</strong>，二元函数对应 <TeX>{"\\mathbb{R}^3"}</TeX> 中的曲面。</li>
+      </ul>
+      <h3>3.1.2 偏导数的定义与几何意义</h3>
+      <p>固定其余变量，仅让某一个自变量发生改变所得到的导数，称为<strong>偏导数</strong>。几何上，<TeX>{"\\partial f/\\partial x"}</TeX> 表示曲面在点沿 <strong>x 轴方向切线的斜率</strong>。</p>
+      <div className="formula" contentEditable={false}>
+        <span className="label">DEF 3.1</span><span className="num">(3.1)</span>
+        <TeX display>{"\\left.\\frac{\\partial f}{\\partial x}\\right|_{(x_0,y_0)} = \\lim_{\\Delta x \\to 0} \\frac{f(x_0+\\Delta x,\\,y_0)-f(x_0,\\,y_0)}{\\Delta x}"}</TeX>
+      </div>
+      <div className="callout tip" contentEditable={false}>
+        <span className="ico">✦</span>
+        <div><strong>课堂笔记（5/8 老师讲）：</strong>偏导数的存在<strong>不</strong>蕴含函数的连续性；二者在多元情形下是<strong>独立的概念</strong>。</div>
+      </div>
+      <h2>3.2 全微分</h2>
+      <p>全微分是一元微分概念在多元函数中最自然的推广。它刻画的是函数在某点附近，由<strong>多个自变量同时发生微小变化</strong>所引起的因变量改变量的<strong>线性主部</strong>。</p>
+      <blockquote>
+        <p><strong>定理 3.2.1</strong> 若 <TeX>{"z=f(x,y)"}</TeX> 在 <TeX>{"(x_0,y_0)"}</TeX> 邻域内偏导数连续，则 <TeX>{"f"}</TeX> 在该点可微，且</p>
+        <div style={{margin:"10px 0 2px"}}><TeX display>{"dz = \\frac{\\partial f}{\\partial x}\\,dx + \\frac{\\partial f}{\\partial y}\\,dy"}</TeX></div>
+      </blockquote>
+      <h3>3.2.1 全微分的存在条件</h3>
+      <ol>
+        <li><strong>必要条件</strong>：可微 <TeX>{"\\Rightarrow"}</TeX> 偏导数存在。</li>
+        <li><strong>充分条件</strong>：偏导数<strong>连续</strong> <TeX>{"\\Rightarrow"}</TeX> 可微。</li>
+        <li>偏导数存在<strong>不能</strong>推出可微，更不能推出连续 — 此处易错。</li>
+      </ol>
+      <h2>3.4 方向导数与梯度</h2>
+      <p>方向导数将偏导数推广到<strong>任意方向</strong>。设 <TeX>{"\\boldsymbol{l}"}</TeX> 为单位方向向量：</p>
+      <div className="formula" contentEditable={false}>
+        <span className="label">DEF 3.4</span><span className="num">(3.4)</span>
+        <TeX display>{"\\frac{\\partial f}{\\partial \\boldsymbol{l}} = \\lim_{t \\to 0^+} \\frac{f(P_0+t\\,\\boldsymbol{l})-f(P_0)}{t}"}</TeX>
+      </div>
+      <p>在 <TeX>{"f"}</TeX> 可微的条件下，<TeX>{"\\dfrac{\\partial f}{\\partial \\boldsymbol{l}} = \\nabla f \\cdot \\boldsymbol{l}"}</TeX>。<strong>梯度方向</strong>是函数增长最快的方向。</p>
+      <p style={{color:"var(--ink-4)",fontSize:13,marginTop:32,paddingTop:16,borderTop:"1px solid var(--line)"}} contentEditable={false}>
+        — 笔记到此结束 —<br/><span style={{fontSize:12}}>由 Wayfare 基于原始 PDF 高保真生成 · 点击右上角"编辑"可直接修改</span>
+      </p>
+    </article>
+  );
+}
+
+function OriginalDoc() {
+  return (
+    <div className="orig-doc">
+      <div className="orig-page">
+        <span className="pn">Page 1 / 28</span>
+        <h2>第三章 多元函数微分学</h2>
+        <p style={{color:"var(--ink-3)"}}>3.1 多元函数与偏导数</p>
+        <p>在工程实际问题中，所考察的物理量往往依赖于两个或两个以上的变量。例如，一定质量的理想气体的压强 <TeX>{"p"}</TeX> 是体积 <TeX>{"V"}</TeX> 和绝对温度 <TeX>{"T"}</TeX> 的函数。</p>
+        <p><b>定义 1.1</b>&nbsp; 设 <TeX>{"D"}</TeX> 是 <TeX>{"\\mathbb{R}^n"}</TeX> 中一个非空点集，若对 <TeX>{"D"}</TeX> 中每一点都按照确定的法则有唯一的实数 <TeX>{"z"}</TeX> 与之对应⋯⋯</p>
+      </div>
+      <div className="orig-page">
+        <span className="pn">Page 2 / 28</span>
+        <p><b>例 1.1</b>&nbsp; 求二元函数 <TeX>{"z=\\sqrt{1-x^2-y^2}"}</TeX> 的定义域。</p>
+        <p style={{color:"var(--ink-3)"}}>解：被开方数应非负，即 <TeX>{"1-x^2-y^2 \\geq 0"}</TeX>，故 <TeX>{"D=\\{(x,y)\\mid x^2+y^2 \\leq 1\\}"}</TeX>，是单位闭圆盘。</p>
+      </div>
+    </div>
+  );
+}
+
+function AIPanel({ kb }) {
+  const [text,setText]=React.useState("");
+  return (
+    <aside className="ai-pane">
+      <div className="ai-head"><span className="pulse"></span>AI 助手 · 上下文：<b style={{color:"var(--ink-1)",marginLeft:4}}>{kb.name}</b></div>
+      <div className="ai-msgs scroll">
+        <div className="msg ai">
+          <div className="who">AI · 基于本节笔记</div>
+          <div className="msg-bubble">想从哪里开始？我已经读过 <strong>第三章 §3.1–§3.4</strong>。可以问我「全微分与可微的关系」、「梯度的几何意义」，或者让我帮你出 5 道关于偏导数的练习。</div>
+        </div>
+        <div className="msg user"><div className="msg-bubble">偏导数都存在，函数就一定连续吗？给我个反例。</div></div>
+        <div className="msg ai">
+          <div className="who">AI · 引用了 2 处笔记</div>
+          <div className="msg-bubble">
+            <strong>不一定。</strong>在多元情形下，偏导数存在与函数连续是<strong>相互独立</strong>的概念。<br/><br/>
+            一个经典反例：
+            <div className="ai-eq-block"><TeX display>{"f(x,y)=\\begin{cases}\\dfrac{xy}{x^2+y^2},&(x,y)\\neq(0,0)\\\\[4pt]0,&(x,y)=(0,0)\\end{cases}"}</TeX></div>
+            可以验证 <TeX>{"f_x(0,0)=f_y(0,0)=0"}</TeX> 都存在，但 <TeX>{"f"}</TeX> 沿 <TeX>{"y=x"}</TeX> 趋近原点的极限是 <TeX>{"\\tfrac{1}{2}"}</TeX>，因此 <strong>f 在原点不连续</strong>。
+          </div>
+          <div className="src">
+            <span className="src-chip"><Icon name="note" size={10}/> 笔记 §3.1.2</span>
+            <span className="src-chip"><Icon name="note" size={10}/> 笔记 §3.2.1</span>
+            <span className="src-chip"><Icon name="pdf"  size={10}/> 讲义 P14</span>
+          </div>
+          <div className="msg-actions"><span><Icon name="link" size={11}/> 链接到笔记</span><span><Icon name="bookmark" size={11}/> 收藏</span><span>👍</span><span>👎</span></div>
+        </div>
+        <div className="msg user"><div className="msg-bubble">那"可微"和"偏导连续"是充要关系吗？</div></div>
+        <div className="msg ai">
+          <div className="who">AI · 思考中…</div>
+          <div className="msg-bubble" style={{display:"flex",gap:6,alignItems:"center"}}>
+            {[0,.2,.4].map((d,i)=><span key={i} style={{display:"inline-block",width:6,height:6,borderRadius:"50%",background:"var(--ink-4)",animation:`blink 1.4s infinite ${d}s`}}></span>)}
+          </div>
+        </div>
+      </div>
+      <div className="ai-input">
+        <div className="ai-quick"><span className="qc">解释这一段</span><span className="qc">出 3 道题</span><span className="qc">画思维导图</span></div>
+        <div className="ai-textbox">
+          <textarea placeholder="问点什么…  ⌘ + Enter 发送 · / 调出指令" value={text} onChange={e=>setText(e.target.value)}/>
+          <div className="ai-toolrow">
+            <button className="icon-btn" title="截图提问"><Icon name="crop" size={14}/></button>
+            <button className="icon-btn" title="附件"><Icon name="paperclip" size={14}/></button>
+            <button className="icon-btn" title="录音"><Icon name="mic" size={14}/></button>
+            <button className="send" disabled={!text.trim()}>发送 <span style={{opacity:.6}}>⌘↵</span></button>
+          </div>
+        </div>
+      </div>
+    </aside>
+  );
+}
+
+function Recorder() {
+  const [t,setT]=React.useState(372);
+  React.useEffect(()=>{const id=setInterval(()=>setT(s=>s+1),1000);return()=>clearInterval(id);},[]);
+  const fmt=s=>`${String(Math.floor(s/60)).padStart(2,"0")}:${String(s%60).padStart(2,"0")}`;
+  return (
+    <div className="recorder">
+      <span className="rec-dot"></span><span className="rec-time">{fmt(t)}</span>
+      <div className="rec-wave">{Array.from({length:24}).map((_,i)=><i key={i} style={{animationDelay:(i*.06)+"s",height:(4+(i%5)*3)+"px"}}></i>)}</div>
+      <span className="rec-text">实时整理中 · 录音不会保存</span>
+      <button className="rec-btn" title="暂停"><Icon name="pause" size={14}/></button>
+      <button className="rec-btn stop" title="结束并生成讲稿"><span style={{width:10,height:10,background:"#fff",borderRadius:2,display:"block"}}></span></button>
+    </div>
+  );
+}
+
+/* ── Tweak cards ──────────────────────────────────────────────────────────── */
+const PALS = {
+  forest:{bg:"#fafaf3",bgSoft:"#f1f1e6",accent:"#2d6a4f",accentInk:"#14432a",accentSoft:"rgba(45,106,79,.10)",lime:"#e9f658",limeSoft:"rgba(217,232,60,.28)",limeInk:"#4a5a0e",line:"#e6e5d6",lineSoft:"#efeee2",ink:"#0f1f17",ink1:"#15291f",ink2:"#2a3d33",ink3:"#5b6a60",ink4:"#8a9690",ink5:"#b8c2bc",s:["#2d6a4f","#e9f658"]},
+  mono:  {bg:"#f7f7f5",bgSoft:"#eeeeea",accent:"#1a1a1a",accentInk:"#000",accentSoft:"rgba(20,20,20,.06)",lime:"#f4d03f",limeSoft:"rgba(244,208,63,.22)",limeInk:"#7a5e10",line:"#e2e2dd",lineSoft:"#ececea",ink:"#0a0a0a",ink1:"#161616",ink2:"#2a2a2a",ink3:"#5a5a5a",ink4:"#888",ink5:"#bcbcbc",s:["#1a1a1a","#f4d03f"]},
+  citrus:{bg:"#fffaf0",bgSoft:"#fef3da",accent:"#c2410c",accentInk:"#7c2d12",accentSoft:"rgba(194,65,12,.08)",lime:"#facc15",limeSoft:"rgba(250,204,21,.30)",limeInk:"#713f12",line:"#f3e3c7",lineSoft:"#f8eed5",ink:"#1f1408",ink1:"#2c1d10",ink2:"#3f2c1c",ink3:"#7a6248",ink4:"#a89880",ink5:"#d2c5ad",s:["#c2410c","#facc15"]},
+};
+
+function VibeRadio({ value, onChange }) {
+  return <div className="tw-vibe">{[{k:"focused",t:"Focused",d:"只剩你和文字。AI 与大纲收起，留白拉满。"},{k:"studio",t:"Studio",d:"默认。三栏并立，AI 始终在侧。"},{k:"lively",t:"Lively",d:"更紧凑、更鲜活。强调色更亮，节奏更快。"}].map(it=>(
+    <div key={it.k} className={"tw-vibe-card vibe-card-"+it.k+(value===it.k?" on":"")} onClick={()=>onChange(it.k)}>
+      <div className="tw-vibe-mini"><span className="m-side"/><span className="m-main"/><span className="m-ai"/></div>
+      <div><div className="tw-vibe-title">{it.t}</div><div className="tw-vibe-desc">{it.d}</div></div>
+    </div>
+  ))}</div>;
+}
+
+function PaletteRadio({ value, onChange }) {
+  return <div className="tw-palette">{[{k:"forest",t:"Forest + Lime",d:"草木绿配霓虹黄。"},{k:"mono",t:"Mono Ink",d:"墨色为主，黄一抹。"},{k:"citrus",t:"Citrus Burst",d:"暖橙与亮黄相撞。"}].map(it=>(
+    <div key={it.k} className={"tw-palette-card"+(value===it.k?" on":"")} onClick={()=>onChange(it.k)}>
+      <div className="tw-palette-swatches">{PALS[it.k].s.map((s,i)=><span key={i} style={{background:s}}/>)}</div>
+      <div><div className="tw-palette-title">{it.t}</div><div className="tw-palette-desc">{it.d}</div></div>
+    </div>
+  ))}</div>;
+}
+
+function MoodRadio({ value, onChange }) {
+  return <div className="tw-mood">{[{k:"library",t:"Library",s:"宋体 · 行宽 · 留白",g:"宋"},{k:"lab",t:"Lab",s:"无衬线 · 紧凑 · 代码感",g:"Σ"}].map(it=>(
+    <div key={it.k} className={"tw-mood-card"+(value===it.k?" on":"")} onClick={()=>onChange(it.k)}>
+      <div className="tw-mood-glyph" style={it.k==="lab"?{fontFamily:"var(--font-mono)"}:{}}>{it.g}</div>
+      <div><div className="tw-mood-title">{it.t}</div><div className="tw-mood-sub">{it.s}</div></div>
+    </div>
+  ))}</div>;
+}
+
+/* ── App ──────────────────────────────────────────────────────────────────── */
+const VIBES = {
+  focused:{sidebar:false,outline:false,ai:false},
+  studio: {sidebar:true, outline:true, ai:true},
+  lively: {sidebar:true, outline:true, ai:true},
+};
+
+function App() {
+  const { tweaks, setTweak } = useTweaks({vibe:"studio",palette:"forest",mood:"library",showOutline:true,showAI:true,showRecorder:false});
+  const vibe = VIBES[tweaks.vibe]||VIBES.studio;
+  const pal  = PALS[tweaks.palette]||PALS.forest;
+
+  const [route,setRoute]         = React.useState({kind:"kb",id:"calc",file:"f1"});
+  const [sbOpen,setSbOpen]       = React.useState(true);
+  const [showAI,setShowAI]       = React.useState(true);
+  const [showOutline,setShowOut] = React.useState(true);
+  const [view,setView]           = React.useState("note");
+
+  React.useEffect(()=>{ setSbOpen(vibe.sidebar); setShowOut(vibe.outline&&tweaks.showOutline); setShowAI(vibe.ai&&tweaks.showAI); },[tweaks.vibe]);
+  React.useEffect(()=>setShowOut(tweaks.showOutline&&vibe.outline),[tweaks.showOutline]);
+  React.useEffect(()=>setShowAI(tweaks.showAI&&vibe.ai),[tweaks.showAI]);
+
+  React.useEffect(()=>{
+    const r=document.documentElement;
+    [["--bg",pal.bg],["--bg-soft",pal.bgSoft],["--bg-elev","#fff"],["--accent",pal.accent],["--accent-ink",pal.accentInk],["--accent-soft",pal.accentSoft],["--lime",pal.lime],["--lime-soft",pal.limeSoft],["--lime-ink",pal.limeInk],["--line",pal.line],["--line-soft",pal.lineSoft],["--ink",pal.ink],["--ink-1",pal.ink1],["--ink-2",pal.ink2],["--ink-3",pal.ink3],["--ink-4",pal.ink4],["--ink-5",pal.ink5],["--good",pal.accent]].forEach(([k,v])=>r.style.setProperty(k,v));
+  },[tweaks.palette]);
+
+  const openKb   = id => setRoute({kind:"kb",id});
+  const openFile = (fid,kind) => setRoute({kind:"read",id:route.id,file:fid,src:kind||"file"});
+  const activeKb = (route.kind==="kb"||route.kind==="read")?route.id:null;
+
+  let content;
+  if (route.kind==="home") {
+    content=<><Topbar crumbs={["主页"]} sidebarHidden={!sbOpen} onShowSidebar={()=>setSbOpen(true)}/><Dashboard kbs={KBS} openKb={openKb}/></>;
+  } else if (route.kind==="kb") {
+    const kb=KBS.find(k=>k.id===route.id)||KBS[0];
+    content=<><Topbar crumbs={["主页",kb.name]} sidebarHidden={!sbOpen} onShowSidebar={()=>setSbOpen(true)}/><KBDetail kb={kb} files={FILES} recordings={RECS} openFile={openFile}/></>;
+  } else if (route.kind==="read") {
+    const kb=KBS.find(k=>k.id===route.id)||KBS[0];
+    const list=route.src==="rec"?RECS:FILES;
+    const file=list.find(f=>f.id===route.file)||FILES[0];
+    content=<ReadingView kb={kb} file={file} setRoute={setRoute} view={view} setView={setView} showOutline={showOutline} showAI={showAI} toggleAI={()=>setShowAI(s=>!s)}/>;
+  }
+
+  const cls=["app",sbOpen?"":"sb-collapsed","vibe-"+tweaks.vibe,"palette-"+tweaks.palette,"mood-"+tweaks.mood].filter(Boolean).join(" ");
+  return (
+    <div className={cls}>
+      <Sidebar route={route.kind} kbs={KBS} activeKb={activeKb} setRoute={r=>setRoute(typeof r==="string"?{kind:r}:r)} onCollapse={()=>setSbOpen(false)}/>
+      <div className="main">
+        {route.kind==="read"&&!sbOpen&&<button className="sb-floating" onClick={()=>setSbOpen(true)} title="展开侧边栏"><Icon name="sidebar" size={15}/></button>}
+        {content}
+      </div>
+      {tweaks.showRecorder&&<Recorder/>}
+      <TweaksPanel title="Tweaks">
+        <TweakSection title="Vibe — 整体氛围"><VibeRadio value={tweaks.vibe} onChange={v=>setTweak("vibe",v)}/></TweakSection>
+        <TweakSection title="Palette — 配色基调"><PaletteRadio value={tweaks.palette} onChange={v=>setTweak("palette",v)}/></TweakSection>
+        <TweakSection title="Reading Mood — 阅读心境"><MoodRadio value={tweaks.mood} onChange={v=>setTweak("mood",v)}/></TweakSection>
+        <TweakSection title="跳转">
+          <TweakButton label="主页 / Console"    onClick={()=>setRoute({kind:"home"})}/>
+          <TweakButton label="知识库详情"         onClick={()=>setRoute({kind:"kb",id:"calc"})}/>
+          <TweakButton label="阅读视图（核心）"   onClick={()=>setRoute({kind:"read",id:"calc",file:"f1",src:"file"})}/>
+          <TweakButton label="录音文档（讲稿）"   onClick={()=>setRoute({kind:"read",id:"calc",file:"r1",src:"rec"})}/>
+          <TweakToggle label="课堂录音条" value={tweaks.showRecorder} onChange={v=>setTweak("showRecorder",v)}/>
+        </TweakSection>
+      </TweaksPanel>
+    </div>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById("root")).render(<App/>);
+</script>
+</body>
+</html>
